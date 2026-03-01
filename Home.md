@@ -31,6 +31,8 @@ clean("file\x00.txt")     # "file.txt" — null byte removed
 
 | Page | Description |
 |------|-------------|
+| [[Why This Matters]] | Use cases: LLM pipelines, web apps, config ingestion, logs, anti-phishing |
+| [[Comparison]] | How navi-sanitize compares to Unidecode, ftfy, confusable_homoglyphs, etc. |
 | [[Getting Started]] | Installation, basic usage, logging setup |
 | [[API Reference]] | Complete function and type reference |
 | [[Pipeline Architecture]] | The 5 stages in depth, with data flow |

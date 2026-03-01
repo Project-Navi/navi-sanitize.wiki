@@ -1,6 +1,8 @@
 **navi-sanitize**
 
 - [[Home]]
+- [[Why This Matters]]
+- [[Comparison]]
 - [[Getting Started]]
 - [[API Reference]]
 - [[Pipeline Architecture]]
