@@ -170,3 +170,26 @@ The stage order is not arbitrary — reordering breaks security guarantees.
 **Homoglyphs before escaper:** The escaper operates on ASCII-normalized text. If homoglyphs remained, a Jinja2 escaper might miss `{{ cоnfig }}` (Cyrillic `о`) because the braces appear with a non-ASCII interior that doesn't match expected patterns.
 
 **Escaper last:** The escaper's output is context-specific and should not be altered by earlier stages. Re-sanitizing escaper output could break its escaping (e.g., backslash-escaped braces being re-processed).
+
+---
+
+## Outside the Pipeline
+
+navi-sanitize also provides opt-in utilities that are **not** pipeline stages. They are standalone functions composed by the caller.
+
+**Default — pipeline only:**
+
+```
+input → clean() → output
+```
+
+**Composed — with opt-in utilities:**
+
+```
+input → decode_evasion() → clean() → (optional) detect_scripts() / is_mixed_script()
+```
+
+- **`decode_evasion()`** runs *before* `clean()` as a pre-processor. It peels nested URL/HTML/hex encodings that would otherwise pass through the pipeline unmodified.
+- **`detect_scripts()` / `is_mixed_script()`** run on either raw or cleaned input as analysis tools. They return script information — they never modify text.
+
+These functions are never called by `clean()` or `walk()`. The caller decides when and whether to use them.

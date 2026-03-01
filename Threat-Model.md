@@ -55,6 +55,17 @@ navi-sanitize is a deterministic text sanitization library. It transforms untrus
 - `"../\x00../../etc/passwd"` — path traversal + null byte concatenation
 **Mitigation:** All universal stages run in sequence, each removing its category before the next stage processes the result. Compound attacks are disarmed layer by layer.
 
+### Multi-Encoding Evasion (opt-in)
+**Vector:** Attackers nest URL, HTML entity, and hex encodings (`%252e%252e%252f`, `&amp;lt;script&amp;gt;`) to sneak payloads past single-layer decoders.
+**Example:** `"%252e%252e%252fetc%252fpasswd"` → double-encoded path traversal.
+**Mitigation:** `decode_evasion()` iteratively peels encoding layers (URL → HTML entity → hex per pass) until a pass produces no change. Compose with `clean()`: `clean(decode_evasion(raw), escaper=path_escaper)`.
+**Note:** Opt-in — not part of the default pipeline. See [[API Reference]] for details.
+
+### Mixed-Script Detection (opt-in)
+**Vector:** Homoglyph-based phishing uses characters from multiple scripts (e.g., Cyrillic `а` mixed with Latin) to create visually identical but distinct strings.
+**Signal:** `detect_scripts()` and `is_mixed_script()` identify when text contains characters from 2+ scripts, which is a strong indicator of homoglyph spoofing. These are analysis tools — they return information but do not modify text.
+**Note:** Most useful on **raw** input before `clean()`, since homoglyph replacement normalizes the mixed-script signal away.
+
 ## Not Covered
 
 navi-sanitize intentionally does **not** cover these categories:
@@ -66,7 +77,9 @@ Use your template engine's auto-escaping (`markupsafe.escape()`, Jinja2 `autoesc
 Use parameterized queries / prepared statements. SQL injection is a query-construction problem, not a text-sanitization problem.
 
 ### URL Decoding / Encoding
-URL percent-encoding (`%2e%2e%2f`) is handled by web frameworks during request parsing. navi-sanitize operates on decoded strings.
+Multi-encoding evasion (nested URL, HTML entity, and hex encodings) is now available via the **opt-in** `decode_evasion()` pre-processor. It is opt-in because decoding can change semantics and surprise callers who expect percent-encoded strings to remain intact. `decode_evasion()` is not part of `clean()` — you must call it explicitly before the pipeline.
+
+**Base64 decoding is intentionally excluded in v1** to avoid false positives from decoding opaque blobs (API keys, encrypted tokens, binary data) that happen to be valid base64.
 
 ### LLM Prompt Injection
 Vendor prompt syntax moves too fast for a static library. The pluggable escaper design lets you write context-specific prompt escapers. See [[Writing Custom Escapers]] for a skeleton.

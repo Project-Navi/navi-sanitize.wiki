@@ -118,3 +118,40 @@ logger = logging.getLogger("navi_sanitize")
 logger.setLevel(logging.WARNING)
 logger.addHandler(logging.StreamHandler())
 ```
+
+## Opt-in Utilities
+
+**These utilities are not part of `clean()` and are never run automatically.** They are standalone functions you compose with the pipeline yourself.
+
+### Decoding Nested Evasion
+
+Attackers nest URL, HTML entity, and hex encodings to sneak payloads past single-layer decoders. `decode_evasion()` peels these layers iteratively before `clean()` runs:
+
+```python
+from navi_sanitize import decode_evasion, clean, path_escaper
+
+# Double-encoded path traversal
+raw = "%252e%252e%252fetc%252fpasswd"
+
+# 1. Peel encoding layers
+peeled = decode_evasion(raw)                    # "../etc/passwd"
+
+# 2. Sanitize
+cleaned = clean(peeled, escaper=path_escaper)   # "etc/passwd"
+```
+
+### Mixed-Script Detection
+
+`detect_scripts()` returns the script buckets present in a string. `is_mixed_script()` is a convenience wrapper that returns `True` when two or more scripts are found — useful for flagging homoglyph-based phishing:
+
+```python
+from navi_sanitize import detect_scripts, is_mixed_script
+
+detect_scripts("paypal.com")   # {"latin"}
+detect_scripts("pаypal.com")  # {"latin", "cyrillic"} — Cyrillic а
+
+is_mixed_script("paypal.com")  # False
+is_mixed_script("pаypal.com") # True — phishing candidate
+```
+
+Detection is most useful on **raw** input (before `clean()`), since `clean()` replaces homoglyphs and the mixed-script signal disappears.

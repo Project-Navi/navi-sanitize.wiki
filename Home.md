@@ -12,6 +12,7 @@ navi-sanitize is a standalone Python library that removes invisible attacks from
 - **Pluggable escapers** — built-in Jinja2 and path traversal escapers; write your own in three lines
 - **Recursive sanitization** — `walk()` sanitizes every string in nested dicts and lists
 - **Transparent logging** — warnings include counts ("Stripped 3 invisible character(s)")
+- **Opt-in utilities** — `decode_evasion()` for nested encoding, `detect_scripts()` / `is_mixed_script()` for mixed-script analysis — not enabled by default
 
 ## Quick Start
 
