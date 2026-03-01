@@ -1,0 +1,93 @@
+# Threat Model
+
+navi-sanitize is a deterministic text sanitization library. It transforms untrusted input into safe output with zero false positives. This page documents what it covers, what it doesn't, and why.
+
+## Design Philosophy
+
+1. **Deterministic** — same input, same output, every time. No ML models, no heuristics, no confidence scores.
+2. **No false positives** — legitimate text is never altered (unless it contains characters from the covered categories). A string that passes through unchanged was already clean.
+3. **Always returns output** — never throws on bad input (except `TypeError` for non-strings). Attackers can't cause denial of service by crafting inputs that error.
+4. **Pluggable** — the universal pipeline handles common vectors; escapers handle context-specific threats.
+
+## Covered Threats
+
+### Null Byte Injection
+**Vector:** `\x00` bytes in strings cause C-extension truncation.
+**Example:** `"admin\x00.jpg"` → file extension spoofing, filter bypass.
+**Mitigation:** All null bytes are stripped (Stage 1).
+
+### Invisible Character Attacks
+**Vector:** 411 invisible Unicode characters hidden in text.
+**Examples:**
+- Zero-width spaces breaking word boundaries: `"adm\u200bin"` looks like `"admin"`
+- Tag block encoding invisible ASCII (tag smuggling attacks)
+- Bidi overrides reordering displayed text to hide malicious content
+**Mitigation:** Single compiled regex strips all invisible characters (Stage 2).
+
+### Fullwidth/Compatibility Encoding Bypass
+**Vector:** Unicode compatibility forms spell ASCII words with non-ASCII bytes.
+**Example:** `"\uff41\uff44\uff4d\uff49\uff4e"` renders as `"admin"` but bypasses ASCII filters.
+**Mitigation:** NFKC normalization collapses compatibility forms (Stage 3).
+
+### Homoglyph Substitution
+**Vector:** Characters from other scripts look identical to Latin letters.
+**Examples:**
+- `"pаypal.com"` — Cyrillic `а` (U+0430) looks like Latin `a` (U+0061)
+- `"Ꭺdmin"` — Cherokee `Ꭺ` (U+13AA) looks like Latin `A`
+- `"−100"` — minus sign `−` (U+2212) looks like hyphen `-`
+**Mitigation:** 51-pair replacement map covering Cyrillic, Greek, Armenian, Cherokee, and typographic confusables (Stage 4).
+
+### Jinja2 Template Injection (SSTI)
+**Vector:** `{{ }}`, `{% %}`, `{#  #}` delimiters in user input execute server-side code.
+**Example:** `"{{ config.__class__.__init__.__globals__ }}"` dumps server state.
+**Mitigation:** `jinja2_escaper` backslash-escapes all template delimiters (Stage 5).
+
+### Path Traversal
+**Vector:** `../`, leading `/`, backslash sequences access files outside intended directory.
+**Example:** `"../../../etc/passwd"` escapes the upload directory.
+**Mitigation:** `path_escaper` strips traversal sequences and normalizes separators (Stage 5).
+
+### Compound/Mixed Attacks
+**Vector:** Combining multiple vectors to bypass single-layer defenses.
+**Examples:**
+- `"{{ cоnfig }}"` — Jinja2 delimiters + Cyrillic homoglyph
+- `"n\u0430vi\x00"` — homoglyph + null byte
+- `"../\x00../../etc/passwd"` — path traversal + null byte concatenation
+**Mitigation:** All universal stages run in sequence, each removing its category before the next stage processes the result. Compound attacks are disarmed layer by layer.
+
+## Not Covered
+
+navi-sanitize intentionally does **not** cover these categories:
+
+### HTML/XML Escaping
+Use your template engine's auto-escaping (`markupsafe.escape()`, Jinja2 `autoescape=True`, Django templates). HTML escaping is context-dependent (attributes, script tags, CSS) and well-served by existing tools.
+
+### SQL Injection
+Use parameterized queries / prepared statements. SQL injection is a query-construction problem, not a text-sanitization problem.
+
+### URL Decoding / Encoding
+URL percent-encoding (`%2e%2e%2f`) is handled by web frameworks during request parsing. navi-sanitize operates on decoded strings.
+
+### LLM Prompt Injection
+Vendor prompt syntax moves too fast for a static library. The pluggable escaper design lets you write context-specific prompt escapers. See [[Writing Custom Escapers]] for a skeleton.
+
+### Encoding Beyond Unicode
+navi-sanitize operates on Python `str` (Unicode). It does not handle raw byte streams, legacy encodings (Shift-JIS, ISO-8859-1), or binary data. Decode to `str` first.
+
+### Regex Escaping
+Use `re.escape()`. Regex metacharacter escaping is context-specific and already solved by the stdlib.
+
+## Attack Vector Examples
+
+| Attack | Input | Output | Stages Fired |
+|--------|-------|--------|-------------|
+| Phishing domain | `pаypal.com` | `paypal.com` | Homoglyphs |
+| Zero-width evasion | `te\u200bst` | `test` | Invisibles |
+| Null truncation | `admin\x00.jpg` | `admin.jpg` | Null bytes |
+| Fullwidth bypass | `ａｄｍｉｎ` | `admin` | NFKC |
+| SSTI attempt | `{{ config }}` | `\{\{ config \}\}` | Escaper (jinja2) |
+| Path traversal | `../../../etc/passwd` | `etc/passwd` | Escaper (path) |
+| Tag smuggling | `\U000e0061\U000e0064\U000e006d\U000e0069\U000e006e` | *(empty)* | Invisibles |
+| Bidi override | `\u202eSSTI{{ x }}` | `SSTI\{\{ x \}\}` | Invisibles + Escaper |
+| Mixed: homoglyph + SSTI | `{{ cоnfig }}` | `\{\{ config \}\}` | Homoglyphs + Escaper |
+| Mixed: null + traversal | `../\x00../../passwd` | `passwd` | Null bytes + Escaper (path) |

@@ -1,0 +1,120 @@
+# Getting Started
+
+## Installation
+
+```bash
+pip install navi-sanitize
+```
+
+Or with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv add navi-sanitize
+```
+
+Requires Python 3.12 or later. No external dependencies.
+
+## Basic Usage
+
+### Sanitizing a Single String
+
+```python
+from navi_sanitize import clean
+
+# Homoglyph attack — Cyrillic а looks identical to Latin a
+clean("pаypal.com")  # "paypal.com"
+
+# Invisible characters hidden in text
+clean("te\u200bst")  # "test" — zero-width space removed
+
+# Null byte injection
+clean("file\x00.txt")  # "file.txt"
+
+# Fullwidth encoding bypass
+clean("\uff41\uff44\uff4d\uff49\uff4e")  # "admin" — NFKC normalized
+```
+
+### Using Escapers
+
+Escapers run as the final pipeline stage, providing context-specific escaping after universal sanitization:
+
+```python
+from navi_sanitize import clean, jinja2_escaper, path_escaper
+
+# Jinja2 template injection prevention
+clean("{{ config }}", escaper=jinja2_escaper)
+# "\\{\\{ config \\}\\}"
+
+# Path traversal prevention
+clean("../../../etc/passwd", escaper=path_escaper)
+# "etc/passwd"
+
+# No escaper — universal stages only
+clean(user_input)
+```
+
+### Sanitizing Nested Data
+
+Use `walk()` to recursively sanitize every string in a dict/list structure:
+
+```python
+from navi_sanitize import walk, jinja2_escaper
+
+untrusted = {
+    "name": "pаypal",         # Cyrillic а
+    "paths": ["../secret", "safe.txt"],
+    "count": 42,              # non-strings pass through
+    "nested": {
+        "value": "te\u200bst" # zero-width space
+    }
+}
+
+clean_data = walk(untrusted)
+# {
+#     "name": "paypal",
+#     "paths": ["../secret", "safe.txt"],
+#     "count": 42,
+#     "nested": {"value": "test"}
+# }
+```
+
+`walk()` returns a deep copy — the original data is never modified.
+
+**Type behavior:**
+- `str` — sanitized through the full pipeline
+- `dict` — keys and values sanitized recursively
+- `list` — elements sanitized recursively
+- `int`, `float`, `bool`, `None`, `bytes`, `tuple`, `set` — passed through unchanged
+
+## Logging
+
+navi-sanitize uses Python's standard `logging` module. The library registers a `NullHandler` by default (per library best practice), so no output appears unless you configure logging:
+
+```python
+import logging
+
+# See all sanitization warnings
+logging.basicConfig(level=logging.WARNING)
+
+from navi_sanitize import clean
+
+clean("pаypal.com")
+# WARNING:navi_sanitize:Replaced 1 homoglyph(s) in value
+# Returns: "paypal.com"
+```
+
+Warnings include counts for traceability:
+- `"Removed 2 null byte(s) from value"`
+- `"Stripped 3 invisible character(s) from value"`
+- `"Normalized fullwidth character(s) in value"`
+- `"Replaced 1 homoglyph(s) in value"`
+
+To capture warnings programmatically:
+
+```python
+import logging
+
+logger = logging.getLogger("navi_sanitize")
+logger.setLevel(logging.WARNING)
+logger.addHandler(logging.StreamHandler())
+```

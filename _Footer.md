@@ -1,0 +1,1 @@
+[navi-sanitize](https://github.com/Project-Navi/navi-sanitize) | [PyPI](https://pypi.org/project/navi-sanitize/) | MIT License
