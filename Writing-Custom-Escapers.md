@@ -1,6 +1,6 @@
 # Writing Custom Escapers
 
-navi-sanitize's pipeline has four universal stages followed by a pluggable escaper. This page explains how to write your own escapers for contexts not covered by the built-in `jinja2_escaper` and `path_escaper`.
+navi-sanitize's pipeline has five universal stages followed by a pluggable escaper. This page explains how to write your own escapers for contexts not covered by the built-in `jinja2_escaper` and `path_escaper`.
 
 ## The Escaper Contract
 
