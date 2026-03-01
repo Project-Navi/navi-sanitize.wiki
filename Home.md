@@ -6,7 +6,7 @@ navi-sanitize is a standalone Python library that removes invisible attacks from
 
 ## Features
 
-- **5-stage pipeline** — null bytes, invisible characters, NFKC normalization, homoglyph replacement, pluggable escaper
+- **6-stage pipeline** — null bytes, invisible characters, NFKC normalization, homoglyph replacement, re-NFKC for idempotency, pluggable escaper
 - **Deterministic** — same input always produces the same output; no probabilistic models, no false positives
 - **Zero dependencies** — Python 3.12+ stdlib only
 - **Pluggable escapers** — built-in Jinja2 and path traversal escapers; write your own in three lines
@@ -36,7 +36,7 @@ clean("file\x00.txt")     # "file.txt" — null byte removed
 | [[Comparison]] | How navi-sanitize compares to Unidecode, ftfy, confusable_homoglyphs, etc. |
 | [[Getting Started]] | Installation, basic usage, logging setup |
 | [[API Reference]] | Complete function and type reference |
-| [[Pipeline Architecture]] | The 5 stages in depth, with data flow |
+| [[Pipeline Architecture]] | The 6 stages in depth, with data flow |
 | [[Threat Model]] | What's covered, what's not, design philosophy |
 | [[Writing Custom Escapers]] | How to extend with your own escapers |
 | [[Character Reference]] | Full invisible character and homoglyph tables |

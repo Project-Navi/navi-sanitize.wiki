@@ -31,7 +31,8 @@ Sanitize a single string through the universal pipeline.
 2. Invisible character stripping
 3. NFKC normalization
 4. Homoglyph replacement
-5. Escaper (if provided)
+5. Re-NFKC (if homoglyphs were replaced — ensures idempotency)
+6. Escaper (if provided)
 
 Always returns output. Logs warnings when input is modified.
 

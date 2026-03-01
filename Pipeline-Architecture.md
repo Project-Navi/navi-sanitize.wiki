@@ -1,6 +1,6 @@
 # Pipeline Architecture
 
-Every string passed to `clean()` flows through five stages in strict order. Each stage is a pure function that returns the cleaned string and a change indicator. The pipeline orchestrator logs warnings when stages modify input.
+Every string passed to `clean()` flows through six stages in strict order. Each stage is a pure function that returns the cleaned string and a change indicator. The pipeline orchestrator logs warnings when stages modify input.
 
 ## Data Flow
 
@@ -29,7 +29,12 @@ Input string
           │
           ▼
 ┌─────────────────────┐
-│ 5. Escaper (opt.)   │  context-specific escaping
+│ 5. Re-NFKC          │  re-normalize if homoglyphs changed
+└─────────┬───────────┘
+          │
+          ▼
+┌─────────────────────┐
+│ 6. Escaper (opt.)   │  context-specific escaping
 └─────────┬───────────┘
           │
           ▼
@@ -137,11 +142,24 @@ See [[Character Reference]] for the complete map with codepoints.
 
 ---
 
-## Stage 5: Escaper (Optional)
+## Stage 5: Re-NFKC (Conditional)
+
+**What:** Applies NFKC normalization a second time, but only if Stage 4 replaced any homoglyphs.
+
+**Why:** Homoglyph replacement can produce Latin characters that combine with adjacent Unicode combining marks. For example, Greek `Υ` (U+03A5) followed by a combining tilde: Stage 4 replaces `Υ` with Latin `Y`, leaving `Y` + combining tilde, which NFKC composes into `Ỹ` (U+1EF8). Without re-normalization, `clean(clean(x))` could differ from `clean(x)` — breaking idempotency.
+
+**Key properties:**
+- Only runs when Stage 4 actually replaced homoglyphs (zero cost for clean text)
+- Ensures `clean(clean(x)) == clean(x)` for all inputs
+- Does not produce a separate log message (the Stage 3 warning already covers NFKC)
+
+---
+
+## Stage 6: Escaper (Optional)
 
 **What:** Applies a caller-supplied function (`str → str`) as the final transformation.
 
-**Why:** The first four stages are universal — they apply regardless of context. The escaper is context-specific: it depends on where the sanitized text will be used (template engine, filesystem, API, etc.).
+**Why:** The first five stages are universal — they apply regardless of context. The escaper is context-specific: it depends on where the sanitized text will be used (template engine, filesystem, API, etc.).
 
 **Key properties:**
 - Runs **after** all universal stages
@@ -166,6 +184,8 @@ The stage order is not arbitrary — reordering breaks security guarantees.
 **Invisibles before NFKC:** Some invisible characters are compatibility forms that NFKC would normalize rather than remove. Stripping them first is more aggressive and correct.
 
 **NFKC before homoglyphs:** NFKC can produce characters that are homoglyph targets (e.g., mathematical symbols normalizing to Greek letters). Running normalization first ensures the homoglyph map catches everything.
+
+**Re-NFKC after homoglyphs:** Homoglyph replacement can leave Latin characters adjacent to combining marks that NFKC would compose into precomposed forms. Running NFKC again ensures the output is fully normalized and `clean()` is idempotent.
 
 **Homoglyphs before escaper:** The escaper operates on ASCII-normalized text. If homoglyphs remained, a Jinja2 escaper might miss `{{ cоnfig }}` (Cyrillic `о`) because the braces appear with a non-ASCII interior that doesn't match expected patterns.
 
