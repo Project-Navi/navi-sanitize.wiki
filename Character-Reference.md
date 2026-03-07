@@ -17,7 +17,7 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | U+FEFF | BOM / zero-width no-break space | Byte order mark; invisible at start or middle of string |
 | U+180E | Mongolian vowel separator | Invisible separator; historically used for evasion |
 
-### Format and Control Characters (25)
+### Format and Control Characters (27)
 
 | Codepoint | Name | Why Stripped |
 |-----------|------|-------------|
@@ -91,7 +91,7 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | U+2068 | First strong isolate | Auto-detects direction; unpredictable display |
 | U+2069 | Pop directional isolate | Terminates bidi isolate |
 
-### C0 Control Characters (30)
+### C0 Control Characters (28)
 
 | Range | Why Stripped |
 |-------|-------------|

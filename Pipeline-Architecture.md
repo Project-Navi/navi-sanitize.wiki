@@ -61,7 +61,7 @@ Input string
 
 ## Stage 2: Invisible Character Stripping
 
-**What:** Removes 492 invisible or near-invisible Unicode characters across 8 categories using a single compiled regex.
+**What:** Removes 492 invisible or near-invisible Unicode characters across 9 categories using a single compiled regex.
 
 **Why:** Invisible characters are the most common evasion vector. They can:
 - Break word boundaries without visible change (`"adm\u200bin"` looks like `"admin"`)
@@ -74,13 +74,13 @@ Input string
 | Category | Count | Range | Purpose |
 |----------|-------|-------|---------|
 | Zero-width | 8 | Individual chars | Hidden joiners, marks, word joiner, BOM |
-| Format/control | 25 | Individual chars | Soft hyphen, thin/hair space, line/paragraph separators, annotation chars, math invisible operators, deprecated format controls, braille blank, ogham space, hangul fillers, Arabic letter mark |
+| Format/control | 27 | Individual chars | Soft hyphen, thin/hair space, line/paragraph separators, annotation chars, math invisible operators, deprecated format controls, braille blank, ogham space, hangul fillers, Arabic letter mark |
 | Variation selectors | 16 | U+FE00–U+FE0F | VS1–VS16, glyph presentation modifiers |
 | Mongolian FVS | 4 | Individual chars | Free variation selectors (U+180B–U+180D, U+180F) |
 | Tag block | 128 | U+E0000–U+E007F | Invisible ASCII encoding (tag smuggling) |
 | Variation selector supplement | 240 | U+E0100–U+E01EF | VS17–VS256, extended glyph modifiers |
 | Bidi controls | 9 | Individual chars | Directional overrides, embeddings, isolates |
-| C0 controls | 30 | U+0001–U+001F | Terminal injection (BS, ESC, BEL); excludes TAB/LF/CR |
+| C0 controls | 28 | U+0001–U+001F | Terminal injection (BS, ESC, BEL); excludes TAB/LF/CR |
 | C1 controls | 32 | U+0080–U+009F | CSI (equivalent to ESC+[), NEL, invisible in all contexts |
 
 See [[Character Reference]] for the complete table.

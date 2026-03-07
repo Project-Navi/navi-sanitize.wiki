@@ -142,7 +142,7 @@ from navi_sanitize import decode_evasion, clean, path_escaper
 raw = "%252e%252e%252fetc%252fpasswd"
 
 # 1. Peel encoding layers
-peeled = decode_evasion(raw)                    # "../etc/passwd"
+peeled = decode_evasion(raw)                    # "../../etc/passwd"
 
 # 2. Sanitize
 cleaned = clean(peeled, escaper=path_escaper)   # "etc/passwd"
