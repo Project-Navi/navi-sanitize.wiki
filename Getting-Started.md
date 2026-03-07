@@ -14,6 +14,14 @@ uv add navi-sanitize
 
 Requires Python 3.12 or later. No external dependencies.
 
+## Quick Start by Use Case
+
+**Building LLM pipelines?** User input flows into prompts, RAG context, and tool calls. Invisible Unicode encodes instructions tokenizers read but humans can't see. Start with [the LLM pipeline example](https://github.com/Project-Navi/navi-sanitize/blob/main/examples/llm_pipeline.py), then read [[Pipeline Architecture]] to understand what's stripped.
+
+**Securing a web app?** Pydantic `AfterValidator` and FastAPI `Depends` give you one-line sanitization at the edge. See [the FastAPI/Pydantic example](https://github.com/Project-Navi/navi-sanitize/blob/main/examples/fastapi_pydantic.py) and the [[Writing Custom Escapers]] guide.
+
+**Evaluating for AppSec?** Start with the [[Threat Model]] — it documents what's covered, what's not, and why. The [[Character Reference]] has the complete tables. The [whitepaper PDF](https://github.com/Project-Navi/navi-sanitize/blob/main/docs/whitepaper/navi-sanitize-whitepaper.pdf) covers design rationale and testing methodology.
+
 ## Basic Usage
 
 ### Sanitizing a Single String
