@@ -223,7 +223,7 @@ from navi_sanitize import decode_evasion, clean, path_escaper
 decode_evasion("%2e%2e%2fetc%2fpasswd")       # "../etc/passwd"
 
 # Double-encoded (two layers)
-decode_evasion("%252e%252e%252fetc%252fpasswd")  # "../etc/passwd"
+decode_evasion("%252e%252e%252fetc%252fpasswd")  # "../../etc/passwd"
 
 # HTML entities
 decode_evasion("&lt;script&gt;")              # "<script>"

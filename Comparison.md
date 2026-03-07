@@ -7,7 +7,7 @@ navi-sanitize is the only library that combines invisible character stripping, h
 | | navi-sanitize | Unidecode / anyascii | confusable_homoglyphs | ftfy | MarkupSafe / nh3 | pydantic |
 |---|---|---|---|---|---|---|
 | **Purpose** | Security sanitization | ASCII transliteration | Homoglyph detection | Encoding repair | HTML escaping | Schema validation |
-| **Invisible chars** | Strips 492 (bidi, tag block, ZW, VS, C0/C1) | Incidental | No | Partial (preserves bidi, ZW) | No | No |
+| **Invisible chars** | Strips 492 (bidi, tag block, ZW, VS, C0/C1) | Incidental | No | Partial (preserves bidi, ZW, VS) | No | No |
 | **Homoglyphs** | Replaces 66 curated pairs | Transliterates all non-ASCII | Detects only | No | No | No |
 | **NFKC** | Yes | No | No | NFC (NFKC optional) | No | No |
 | **Null bytes** | Yes | No | No | No | No | No |
