@@ -61,7 +61,7 @@ Input string
 
 ## Stage 2: Invisible Character Stripping
 
-**What:** Removes 411 invisible or near-invisible Unicode characters across 6 categories using a single compiled regex.
+**What:** Removes 492 invisible or near-invisible Unicode characters across 8 categories using a single compiled regex.
 
 **Why:** Invisible characters are the most common evasion vector. They can:
 - Break word boundaries without visible change (`"adm\u200bin"` looks like `"admin"`)
@@ -74,11 +74,14 @@ Input string
 | Category | Count | Range | Purpose |
 |----------|-------|-------|---------|
 | Zero-width | 8 | Individual chars | Hidden joiners, marks, word joiner, BOM |
-| Format/control | 10 | Individual chars | Soft hyphen, thin/hair space, line/paragraph separators, annotation chars |
+| Format/control | 25 | Individual chars | Soft hyphen, thin/hair space, line/paragraph separators, annotation chars, math invisible operators, deprecated format controls, braille blank, ogham space, hangul fillers, Arabic letter mark |
 | Variation selectors | 16 | U+FE00–U+FE0F | VS1–VS16, glyph presentation modifiers |
+| Mongolian FVS | 4 | Individual chars | Free variation selectors (U+180B–U+180D, U+180F) |
 | Tag block | 128 | U+E0000–U+E007F | Invisible ASCII encoding (tag smuggling) |
 | Variation selector supplement | 240 | U+E0100–U+E01EF | VS17–VS256, extended glyph modifiers |
 | Bidi controls | 9 | Individual chars | Directional overrides, embeddings, isolates |
+| C0 controls | 30 | U+0001–U+001F | Terminal injection (BS, ESC, BEL); excludes TAB/LF/CR |
+| C1 controls | 32 | U+0080–U+009F | CSI (equivalent to ESC+[), NEL, invisible in all contexts |
 
 See [[Character Reference]] for the complete table.
 
@@ -115,9 +118,11 @@ See [[Character Reference]] for the complete table.
 
 ## Stage 4: Homoglyph Replacement
 
-**What:** Replaces 54 visually confusable characters with their ASCII equivalents using a character-by-character scan against a lookup map.
+**What:** Replaces 66 visually confusable characters with their ASCII equivalents using a character-by-character scan against a lookup map. Decomposes to NFD first so that combining marks cannot hide mapped base characters.
 
 **Why:** Homoglyphs are characters from different scripts that look identical to Latin letters. Cyrillic `а` (U+0430) is visually indistinguishable from Latin `a` (U+0061) in most fonts. Attackers exploit this for phishing (`pаypal.com`), filter bypasses, and identity spoofing.
+
+**NFD decomposition:** Before scanning, the input is decomposed to NFD (Canonical Decomposition). This prevents combining marks from composing with homoglyph base characters under NFKC — e.g., Cyrillic `а` + combining breve would compose to `ӑ` (not in the map), but NFD exposes the base `а` for replacement.
 
 **Script coverage:**
 
@@ -125,10 +130,12 @@ See [[Character Reference]] for the complete table.
 |--------|-------|---------|
 | Cyrillic lowercase | 11 | а→a, е→e, о→o, р→p, с→c, у→y, х→x, і→i, ѕ→s, ј→j, һ→h |
 | Cyrillic uppercase | 14 | А→A, В→B, Е→E, К→K, М→M, Н→H, О→O, Р→P, С→C, Т→T, Х→X, І→I, Ѕ→S, Ј→J |
+| Cyrillic extended | 5 | Ӏ→I, ӏ→l, ԁ→d, ԛ→q, ԝ→w |
 | Greek uppercase | 14 | Α→A, Β→B, Ε→E, Ζ→Z, Η→H, Ι→I, Κ→K, Μ→M, Ν→N, Ο→O, Ρ→P, Τ→T, Υ→Y, Χ→X |
-| Greek lowercase | 5 | α→a, ι→i, ν→v, ο→o, ρ→p |
+| Greek lowercase | 11 | α→a, ι→i, ν→v, ο→o, ρ→p, μ→u, υ→u, κ→k, τ→t, γ→y, ω→w |
 | Armenian | 2 | Օ→O, Ս→S |
 | Cherokee | 1 | Ꭺ→A |
+| Latin extended | 1 | ı→i |
 | Typographic | 7 | −→-, –→-, —→-, '→', '→', "→", "→" |
 
 See [[Character Reference]] for the complete map with codepoints.

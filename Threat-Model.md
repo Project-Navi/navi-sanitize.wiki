@@ -17,7 +17,7 @@ navi-sanitize is a deterministic text sanitization library. It transforms untrus
 **Mitigation:** All null bytes are stripped (Stage 1).
 
 ### Invisible Character Attacks
-**Vector:** 411 invisible Unicode characters hidden in text.
+**Vector:** 492 invisible Unicode characters hidden in text.
 **Examples:**
 - Zero-width spaces breaking word boundaries: `"adm\u200bin"` looks like `"admin"`
 - Tag block encoding invisible ASCII (tag smuggling attacks)
@@ -35,7 +35,7 @@ navi-sanitize is a deterministic text sanitization library. It transforms untrus
 - `"pаypal.com"` — Cyrillic `а` (U+0430) looks like Latin `a` (U+0061)
 - `"Ꭺdmin"` — Cherokee `Ꭺ` (U+13AA) looks like Latin `A`
 - `"−100"` — minus sign `−` (U+2212) looks like hyphen `-`
-**Mitigation:** 54-pair replacement map covering Cyrillic, Greek, Armenian, Cherokee, and typographic confusables (Stage 4).
+**Mitigation:** 66-pair replacement map covering Cyrillic, Greek, Armenian, Cherokee, Latin Extended, and typographic confusables (Stage 4). NFD decomposition before scanning prevents combining marks from hiding mapped base characters.
 
 ### Jinja2 Template Injection (SSTI)
 **Vector:** `{{ }}`, `{% %}`, `{#  #}` delimiters in user input execute server-side code.
@@ -86,6 +86,28 @@ Vendor prompt syntax moves too fast for a static library. The pluggable escaper 
 
 ### Encoding Beyond Unicode
 navi-sanitize operates on Python `str` (Unicode). It does not handle raw byte streams, legacy encodings (Shift-JIS, ISO-8859-1), or binary data. Decode to `str` first.
+
+### NFKC Normalization Creates Injection-Sensitive Characters
+
+NFKC normalization (Stage 3) converts certain Unicode codepoints to security-sensitive ASCII:
+fullwidth angle brackets (U+FF1C/U+FF1E) become `<`/`>`, fullwidth quotes (U+FF02/U+FF07)
+become `"`/`'`, and Greek question mark (U+037E) becomes `;`. These conversions are correct
+for security normalization — they prevent bypass via Unicode variants — but the resulting
+characters can enable injection in HTML, shell, or SQL contexts.
+
+**The built-in escapers handle their own domains:** `jinja2_escaper` catches all NFKC-produced
+brace combinations; `path_escaper` catches all NFKC-produced dot/slash combinations. For other
+contexts, provide an appropriate escaper. See [[Writing Custom Escapers]] for examples including
+`html.escape()` and `shlex.quote()` wrappers.
+
+### Latin Small Capitals and IPA Characters Are Not Mapped
+
+Characters like ᴀᴅᴍɪɴ (Latin Small Capitals, U+1D00–U+1D22) and ɑ (Latin Small Letter Alpha,
+U+0251) are visually similar to standard Latin letters but are classified as Latin script by
+Unicode. The homoglyph map targets cross-script confusables (Cyrillic, Greek, Armenian, Cherokee)
+where the script mismatch is the attack signal. Latin-to-Latin visual similarity is a different
+threat model better served by `detect_scripts()` and `is_mixed_script()` — or by application-level
+character allowlisting for high-security contexts like username registration.
 
 ### Regex Escaping
 Use `re.escape()`. Regex metacharacter escaping is context-specific and already solved by the stdlib.

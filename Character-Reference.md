@@ -2,7 +2,7 @@
 
 Complete tables of all characters handled by navi-sanitize's pipeline.
 
-## Invisible Characters (411 total)
+## Invisible Characters (492 total)
 
 ### Zero-Width Characters (8)
 
@@ -17,7 +17,7 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | U+FEFF | BOM / zero-width no-break space | Byte order mark; invisible at start or middle of string |
 | U+180E | Mongolian vowel separator | Invisible separator; historically used for evasion |
 
-### Format and Control Characters (10)
+### Format and Control Characters (25)
 
 | Codepoint | Name | Why Stripped |
 |-----------|------|-------------|
@@ -31,6 +31,32 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | U+FFFA | Interlinear annotation separator | Invisible annotation control |
 | U+FFFB | Interlinear annotation terminator | Invisible annotation control |
 | U+FFFC | Object replacement character | Placeholder for embedded object; invisible in text |
+| U+2061 | Function application | Invisible math operator |
+| U+2062 | Invisible times | Invisible math operator |
+| U+2063 | Invisible separator | Invisible math operator; hides keywords |
+| U+2064 | Invisible plus | Invisible math operator |
+| U+206A | Inhibit symmetric swapping | Deprecated format control |
+| U+206B | Activate symmetric swapping | Deprecated format control |
+| U+206C | Inhibit Arabic form shaping | Deprecated format control |
+| U+206D | Activate Arabic form shaping | Deprecated format control |
+| U+206E | National digit shapes | Deprecated format control |
+| U+206F | Nominal digit shapes | Deprecated format control |
+| U+2800 | Braille pattern blank | Renders as empty space |
+| U+1680 | Ogham space mark | Invisible space variant |
+| U+115F | Hangul Choseong filler | Invisible hangul filler |
+| U+1160 | Hangul Jungseong filler | Invisible hangul filler |
+| U+3164 | Hangul filler | NFKC-normalizes to U+1160; pre-stripped |
+| U+FFA0 | Halfwidth hangul filler | NFKC-normalizes to U+1160; pre-stripped |
+| U+061C | Arabic letter mark | Invisible directional mark |
+
+### Mongolian Free Variation Selectors (4)
+
+| Codepoint | Name | Why Stripped |
+|-----------|------|-------------|
+| U+180B | Mongolian FVS one | Invisible glyph modifier; functionally identical to VS1–VS16 |
+| U+180C | Mongolian FVS two | Invisible glyph modifier |
+| U+180D | Mongolian FVS three | Invisible glyph modifier |
+| U+180F | Mongolian FVS four | Invisible glyph modifier |
 
 ### Variation Selectors (16)
 
@@ -65,9 +91,23 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | U+2068 | First strong isolate | Auto-detects direction; unpredictable display |
 | U+2069 | Pop directional isolate | Terminates bidi isolate |
 
+### C0 Control Characters (30)
+
+| Range | Why Stripped |
+|-------|-------------|
+| U+0001–U+0008 | Includes BEL (U+0007), BS (U+0008, terminal overwrite attack) |
+| U+000B–U+000C | Vertical tab, form feed |
+| U+000E–U+001F | Includes ESC (U+001B, ANSI injection); excludes TAB (U+0009), LF (U+000A), CR (U+000D) |
+
+### C1 Control Characters (32)
+
+| Range | Why Stripped |
+|-------|-------------|
+| U+0080–U+009F | Includes CSI (U+009B, equivalent to ESC+[) and NEL (U+0085); invisible in all modern contexts |
+
 ---
 
-## Homoglyph Map (54 pairs)
+## Homoglyph Map (66 pairs)
 
 ### Cyrillic to Latin — Lowercase (11 pairs)
 
@@ -123,15 +163,21 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | Υ | U+03A5 | Y | Υ → Y |
 | Χ | U+03A7 | X | Χ → X |
 
-### Greek to Latin — Lowercase (5 pairs)
+### Greek to Latin — Lowercase (11 pairs)
 
 | Greek | Codepoint | Latin | Visual |
 |-------|-----------|-------|--------|
 | α | U+03B1 | a | α → a |
+| γ | U+03B3 | y | γ → y |
 | ι | U+03B9 | i | ι → i |
+| κ | U+03BA | k | κ → k |
+| μ | U+03BC | u | μ → u |
 | ν | U+03BD | v | ν → v |
 | ο | U+03BF | o | ο → o |
 | ρ | U+03C1 | p | ρ → p |
+| τ | U+03C4 | t | τ → t |
+| υ | U+03C5 | u | υ → u |
+| ω | U+03C9 | w | ω → w |
 
 ### Armenian to Latin (2 pairs)
 
@@ -145,6 +191,22 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 | Cherokee | Codepoint | Latin | Visual |
 |----------|-----------|-------|--------|
 | Ꭺ | U+13AA | A | Ꭺ → A |
+
+### Cyrillic Extended to Latin (5 pairs)
+
+| Cyrillic | Codepoint | Latin | Visual |
+|----------|-----------|-------|--------|
+| Ӏ | U+04C0 | I | Ӏ → I |
+| ӏ | U+04CF | l | ӏ → l |
+| ԁ | U+0501 | d | ԁ → d |
+| ԛ | U+051B | q | ԛ → q |
+| ԝ | U+051D | w | ԝ → w |
+
+### Latin Extended to Latin (1 pair)
+
+| Character | Codepoint | Latin | Visual |
+|-----------|-----------|-------|--------|
+| ı | U+0131 | i | ı → i |
 
 ### Typographic Replacements (7 pairs)
 
