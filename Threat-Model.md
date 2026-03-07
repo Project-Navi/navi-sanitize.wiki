@@ -100,6 +100,19 @@ brace combinations; `path_escaper` catches all NFKC-produced dot/slash combinati
 contexts, provide an appropriate escaper. See [[Writing Custom Escapers]] for examples including
 `html.escape()` and `shlex.quote()` wrappers.
 
+### Stripping Arabic Letter Mark and Mongolian FVS
+
+Arabic letter mark (U+061C) is stripped because it is invisible and can hide content from
+pattern-matching tools. However, it is legitimately used in RTL text to influence word joining
+behavior. Similarly, Mongolian Free Variation Selectors (U+180B–U+180D, U+180F) are stripped
+because they are invisible glyph modifiers exploitable for evasion, but they are used in
+legitimate Mongolian script rendering.
+
+**Impact:** Applications processing Arabic or Mongolian text may lose rendering hints. If your
+application requires these characters, apply `clean()` selectively (e.g., sanitize user-facing
+fields but not body text known to contain these scripts), or write a custom post-processor that
+re-inserts them from a trusted source.
+
 ### Latin Small Capitals and IPA Characters Are Not Mapped
 
 Characters like ᴀᴅᴍɪɴ (Latin Small Capitals, U+1D00–U+1D22) and ɑ (Latin Small Letter Alpha,
