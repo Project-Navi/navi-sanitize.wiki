@@ -1,11 +1,11 @@
 # Threat Model
 
-navi-sanitize is a deterministic text sanitization library. It transforms untrusted input into safe output with zero false positives. This page documents what it covers, what it doesn't, and why.
+navi-sanitize is a deterministic text sanitization library. It transforms untrusted input into safe output while preserving legitimate Unicode by design. This page documents what it covers, what it doesn't, and why.
 
 ## Design Philosophy
 
 1. **Deterministic** — same input, same output, every time. No ML models, no heuristics, no confidence scores.
-2. **No false positives** — legitimate text is never altered (unless it contains characters from the covered categories). A string that passes through unchanged was already clean.
+2. **Legitimate Unicode preserved** — CJK, Arabic, Hebrew, emoji, and non-confusable text pass through unchanged. A string that passes through unmodified was already clean.
 3. **Always returns output** — never throws on bad input (except `TypeError` for non-strings). Attackers can't cause denial of service by crafting inputs that error.
 4. **Pluggable** — the universal pipeline handles common vectors; escapers handle context-specific threats.
 
@@ -35,17 +35,17 @@ navi-sanitize is a deterministic text sanitization library. It transforms untrus
 - `"pаypal.com"` — Cyrillic `а` (U+0430) looks like Latin `a` (U+0061)
 - `"Ꭺdmin"` — Cherokee `Ꭺ` (U+13AA) looks like Latin `A`
 - `"−100"` — minus sign `−` (U+2212) looks like hyphen `-`
-**Mitigation:** 51-pair replacement map covering Cyrillic, Greek, Armenian, Cherokee, and typographic confusables (Stage 4).
+**Mitigation:** 54-pair replacement map covering Cyrillic, Greek, Armenian, Cherokee, and typographic confusables (Stage 4).
 
 ### Jinja2 Template Injection (SSTI)
 **Vector:** `{{ }}`, `{% %}`, `{#  #}` delimiters in user input execute server-side code.
 **Example:** `"{{ config.__class__.__init__.__globals__ }}"` dumps server state.
-**Mitigation:** `jinja2_escaper` backslash-escapes all template delimiters (Stage 5).
+**Mitigation:** `jinja2_escaper` backslash-escapes all template delimiters (Stage 6).
 
 ### Path Traversal
 **Vector:** `../`, leading `/`, backslash sequences access files outside intended directory.
 **Example:** `"../../../etc/passwd"` escapes the upload directory.
-**Mitigation:** `path_escaper` strips traversal sequences and normalizes separators (Stage 5).
+**Mitigation:** `path_escaper` strips traversal sequences and normalizes separators (Stage 6).
 
 ### Compound/Mixed Attacks
 **Vector:** Combining multiple vectors to bypass single-layer defenses.

@@ -1,13 +1,13 @@
 # navi-sanitize
 
-**Deterministic input sanitization for untrusted text.** Zero dependencies. No ML. No false positives.
+**Deterministic input sanitization for untrusted text.** Zero dependencies. No ML. Legitimate Unicode preserved by design.
 
 navi-sanitize is a standalone Python library that removes invisible attacks from untrusted text before it reaches your application. It doesn't detect attacks — it removes them. Every input produces clean output, every time.
 
 ## Features
 
 - **6-stage pipeline** — null bytes, invisible characters, NFKC normalization, homoglyph replacement, re-NFKC for idempotency, pluggable escaper
-- **Deterministic** — same input always produces the same output; no probabilistic models, no false positives
+- **Deterministic** — same input always produces the same output; no probabilistic models, no heuristics
 - **Zero dependencies** — Python 3.12+ stdlib only
 - **Pluggable escapers** — built-in Jinja2 and path traversal escapers; write your own in three lines
 - **Recursive sanitization** — `walk()` sanitizes every string in nested dicts and lists

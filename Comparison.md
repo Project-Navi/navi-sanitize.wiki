@@ -8,7 +8,7 @@ navi-sanitize is the only library that combines invisible character stripping, h
 |---|---|---|---|---|---|---|
 | **Purpose** | Security sanitization | ASCII transliteration | Homoglyph detection | Encoding repair | HTML escaping | Schema validation |
 | **Invisible chars** | Strips 411 (bidi, tag block, ZW, VS) | Incidental | No | Partial (preserves bidi, ZW) | No | No |
-| **Homoglyphs** | Replaces 51 curated pairs | Transliterates all non-ASCII | Detects only | No | No | No |
+| **Homoglyphs** | Replaces 54 curated pairs | Transliterates all non-ASCII | Detects only | No | No | No |
 | **NFKC** | Yes | No | No | NFC (NFKC optional) | No | No |
 | **Null bytes** | Yes | No | No | No | No | No |
 | **Preserves Unicode** | Yes | No | Yes | Yes | Yes | Yes |
@@ -23,7 +23,7 @@ navi-sanitize is the only library that combines invisible character stripping, h
 
 **Why they're different:** Transliteration destroys content. Unidecode turns Chinese characters into pinyin, Cyrillic sentences into romanized gibberish, and Arabic into Latin approximations. It's designed for slug generation, not security.
 
-navi-sanitize normalizes only the 51 highest-risk Latin lookalikes and leaves legitimate Unicode intact. CJK, Arabic, emoji, and non-confusable Cyrillic pass through unchanged.
+navi-sanitize normalizes only the 54 highest-risk Latin lookalikes and leaves legitimate Unicode intact. CJK, Arabic, emoji, and non-confusable Cyrillic pass through unchanged.
 
 | Input | navi-sanitize | Unidecode |
 |-------|--------------|-----------|
@@ -39,7 +39,7 @@ navi-sanitize normalizes only the 51 highest-risk Latin lookalikes and leaves le
 
 **Why it's different:** Detection-only API — it tells you *what's* confusable but doesn't replace anything. You'd need to build your own replacement layer on top. The library is also archived upstream.
 
-navi-sanitize's 51-pair map is intentionally curated for the highest-risk Latin lookalikes (Cyrillic, Greek, Armenian, Cherokee, and typographic) rather than the full Unicode confusables set. This keeps the pipeline fast and avoids false positives from low-risk script pairs.
+navi-sanitize's 54-pair map is intentionally curated for the highest-risk Latin lookalikes (Cyrillic, Greek, Armenian, Cherokee, and typographic) rather than the full Unicode confusables set. This keeps the pipeline fast and avoids false positives from low-risk script pairs.
 
 ### vs. ftfy
 
@@ -115,13 +115,13 @@ class UserInput(BaseModel):
 
 ### Curated homoglyph map vs. full Unicode confusables
 
-The Unicode Consortium's `Confusables.txt` contains thousands of pairs across many scripts. navi-sanitize uses a curated 51-pair subset focused on:
+The Unicode Consortium's `Confusables.txt` contains thousands of pairs across many scripts. navi-sanitize uses a curated 54-pair subset focused on:
 
 1. **Highest visual similarity** — characters that are pixel-identical in common fonts
 2. **Most commonly weaponized** — Cyrillic/Greek-to-Latin pairs used in phishing and filter bypass
 3. **Typographic normalization** — smart quotes, em/en dashes, minus signs
 
-This avoids false positives from low-risk pairs while covering the attack surface that matters in practice.
+This preserves legitimate Unicode while covering the attack surface that matters in practice.
 
 ### Strip vs. detect
 

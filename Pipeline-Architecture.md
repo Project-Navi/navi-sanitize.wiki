@@ -1,6 +1,6 @@
 # Pipeline Architecture
 
-Every string passed to `clean()` flows through six stages in strict order. Each stage is a pure function that returns the cleaned string and a change indicator. The pipeline orchestrator logs warnings when stages modify input.
+Every string passed to `clean()` flows through six stages in strict order. Each stage is a deterministic function that returns the cleaned string and a change indicator (a count for stages that strip or replace, a boolean for normalization). The pipeline orchestrator logs warnings when stages modify input.
 
 ## Data Flow
 
@@ -115,7 +115,7 @@ See [[Character Reference]] for the complete table.
 
 ## Stage 4: Homoglyph Replacement
 
-**What:** Replaces 51 visually confusable characters with their ASCII equivalents using a character-by-character scan against a lookup map.
+**What:** Replaces 54 visually confusable characters with their ASCII equivalents using a character-by-character scan against a lookup map.
 
 **Why:** Homoglyphs are characters from different scripts that look identical to Latin letters. Cyrillic `а` (U+0430) is visually indistinguishable from Latin `a` (U+0061) in most fonts. Attackers exploit this for phishing (`pаypal.com`), filter bypasses, and identity spoofing.
 

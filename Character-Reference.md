@@ -67,7 +67,7 @@ Complete tables of all characters handled by navi-sanitize's pipeline.
 
 ---
 
-## Homoglyph Map (51 pairs)
+## Homoglyph Map (54 pairs)
 
 ### Cyrillic to Latin — Lowercase (11 pairs)
 
